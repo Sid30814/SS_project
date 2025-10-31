@@ -1,0 +1,44 @@
+# Compiler and flags
+CC = gcc
+CFLAGS = -Wall -Wextra -g -std=c11 -D_POSIX_C_SOURCE=200809L
+
+# Executable names
+SERVER_EXEC = server
+CLIENT_EXEC = client
+
+# Object files
+SERVER_OBJS = server.o data_access.o
+CLIENT_OBJS = client.o
+
+# Default target: build both server and client
+all: $(SERVER_EXEC) $(CLIENT_EXEC)
+
+# Rule for building the server executable
+$(SERVER_EXEC): $(SERVER_OBJS)
+	$(CC) $(CFLAGS) -o $@ $^
+
+# Rule for building the client executable
+$(CLIENT_EXEC): $(CLIENT_OBJS)
+	$(CC) $(CFLAGS) -o $@ $^
+
+# Rule for compiling data_access.c
+data_access.o: data_access.c models.h protocol.h
+	$(CC) $(CFLAGS) -c data_access.c -o data_access.o
+
+# Rule for compiling server.c
+server.o: server.c models.h protocol.h
+	$(CC) $(CFLAGS) -c server.c -o server.o
+
+# Rule for compiling client.c
+client.o: client.c models.h protocol.h
+	$(CC) $(CFLAGS) -c client.c -o client.o
+
+# Clean up build files
+clean:
+	rm -f $(SERVER_EXEC) $(CLIENT_EXEC) $(SERVER_OBJS) $(CLIENT_OBJS)
+	rm -rf data/*
+	@echo "Cleaned build files and removed all data files in ./data/"
+
+# Phony targets
+.PHONY: all clean
+
